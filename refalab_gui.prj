@@ -4,11 +4,14 @@
 (Modules refalabbrainfuck_gui interpretator)
 (CModules interpretatorc refalabbrainfuckc_gui gui)
 
-// gui.c is the raylib and raygui part: it does not use RefalAB, so it has its own options (-Wall -O2),
-// not the standard options of RefalAB modules in C (-pipe -Wall -O2).
+// gui.c is the raylib and raygui part: it does not use RefalAB, so it has its own options (-Wall -O2; -Wall -O0 -g
+// in the debug mode), not the standard options of RefalAB modules in C (-pipe -Wall -O2; -pipe -Wall -O0 -g).
 // The other modules in C (interpretatorc.c, refalabbrainfuckc_gui.c) have the standard options.
 (Module gui.c
-    (CFlags = -Wall -O2)
+    (Release
+        (CFlags = -Wall -O2))
+    (Debug
+        (CFlags = -Wall -O0 -g))
     (Windows
         // The folder where raylib is unpacked; change it to your own (the same folder is in LibDirs below).
         // Only gui.c includes the headers of raylib.
