@@ -1,0 +1,4 @@
+// The manifest of the console version of RefalABBrainfuck, see refalabb.
+(Name refalabbrainfuck)
+(Modules refalabbrainfuck interpretator)
+(CModules interpretatorc)

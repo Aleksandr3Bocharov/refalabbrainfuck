@@ -1,0 +1,13 @@
+// The manifest of the GUI version of RefalABBrainfuck, see refalabb (refalabb run -p refalab_gui.prj).
+// It needs raylib 5.5; raygui is in src/raygui.
+(Name refalabbrainfuck_gui)
+(Modules refalabbrainfuck_gui interpretator)
+(CModules interpretatorc refalabbrainfuckc_gui gui)
+(Libs raylib)
+(Posix
+    (Libs m))
+(Windows
+    // The folder where raylib is unpacked; change it to your own.
+    (IncludeDirs F:\Programming\raylib-5.5_win64_mingw-w64\include)
+    (LibDirs F:\Programming\raylib-5.5_win64_mingw-w64\lib)
+    (Libs gdi32 winmm))
