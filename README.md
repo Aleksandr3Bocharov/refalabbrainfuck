@@ -79,7 +79,7 @@ apt install libraylib-dev
 
 | | Консольная версия | GUI версия |
 | :--- | :--- | :--- |
-| **Сборка и запуск** | `refalabb run . -- program.b` | `refalabb run -p refalab_gui.prj .` |
+| **Сборка и запуск** | `refalabb run -- program.b` | `refalabb run -p refalab_gui.prj` |
 | **Только сборка** | `refalabb` | `refalabb -p refalab_gui.prj` |
 
 Объектные файлы и журналы складываются в `build/release`, исполняемые файлы - в `bin`. Режим отладки включается опцией `-d` (`build/debug`, файлы `*_dbg`), опция `-v` показывает выполняемые команды, `refalabb clean` удаляет `build` и `bin`.
@@ -89,7 +89,7 @@ apt install libraylib-dev
 `refalabb` компилирует исходники РефалАБ и C, создаёт `bin/refalabbrainfuck` и запускает его с указанным файлом (всё после `--` передаётся программе).
 
 ```sh
-refalabb run . -- examples/hello1.b
+refalabb run -- examples/hello1.b
 ```
 
 Вывод:
@@ -127,7 +127,7 @@ bin\refalabbrainfuck.exe program.b        # Windows
 ### GUI версия
 
 ```sh
-refalabb run -p refalab_gui.prj .
+refalabb run -p refalab_gui.prj
 ```
 
 Окно 1024×360 пикселей, 60 FPS, поддержка кириллицы.
