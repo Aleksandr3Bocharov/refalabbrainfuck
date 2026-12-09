@@ -52,9 +52,11 @@
 3. В секции `Windows` файла `refalab_gui.prj` замените путь на свой:
 
 ```text
-(IncludeDirs F:\Programming\raylib-5.5_win64_mingw-w64\include)
-(LibDirs F:\Programming\raylib-5.5_win64_mingw-w64\lib)
+(IncludeDirs 'F:\\Programming\\raylib-5.5_win64_mingw-w64\\include')
+(LibDirs 'F:\\Programming\\raylib-5.5_win64_mingw-w64\\lib')
 ```
+
+Путь записывается в апострофах, а каждая обратная косая черта в нем пишется дважды (или используйте прямую косую черту: `'F:/Programming/raylib-5.5_win64_mingw-w64/include'`).
 
 </details>
 

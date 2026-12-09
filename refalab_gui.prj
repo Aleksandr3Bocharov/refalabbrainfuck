@@ -2,33 +2,33 @@
 // Distributed under the Boost Software License, Version 1.0.
 // See accompanying file LICENSE_1_0.txt
 // or copy at http://www.boost.org/LICENSE_1_0.txt
-// 2026-12-08
+// 2026-12-09
 // https://github.com/Aleksandr3Bocharov/refalabbrainfuck
 
 // The manifest of the GUI version of RefalABBrainfuck, see refalabb (refalabb run -p refalab_gui.prj).
 // It needs raylib 5.5; raygui is in src/raygui.
-(Name refalabbrainfuck_gui)
-(Modules refalabbrainfuck_gui interpretator)
-(CModules interpretatorc refalabbrainfuckc_gui gui)
+(Name 'refalabbrainfuck_gui')
+(Modules 'refalabbrainfuck_gui' 'interpretator')
+(CModules 'interpretatorc' 'refalabbrainfuckc_gui' 'gui')
 
 // gui.c is the raylib and raygui part: it does not use RefalAB, so it has its own options (-Wall -O2; -Wall -O0 -g
 // in the debug mode), not the standard options of RefalAB modules in C (-pipe -Wall -O2; -pipe -Wall -O0 -g).
 // The word Plain also removes the options for the RefalAB system (-DPOSIX, -Dmdebug, -I of RefalAB).
 // The other modules in C (interpretatorc.c, refalabbrainfuckc_gui.c) have the standard options.
-(Module gui.c
+(Module 'gui.c'
     (Release
-        (CFlags = Plain -Wall -O2))
+        (CFlags = Plain '-Wall' '-O2'))
     (Debug
-        (CFlags = Plain -Wall -O0 -g))
+        (CFlags = Plain '-Wall' '-O0' '-g'))
     (Windows
         // The folder where raylib is unpacked; change it to your own (the same folder is in LibDirs below).
         // Only gui.c includes the headers of raylib.
-        (IncludeDirs F:\Programming\raylib-5.5_win64_mingw-w64\include)))
+        (IncludeDirs 'F:\\Programming\\raylib-5.5_win64_mingw-w64\\include')))
 
 // The libraries of the linker. On POSIX raylib is a system library (apt install libraylib-dev).
-(Libs raylib)
+(Libs 'raylib')
 (Posix
-    (Libs m))
+    (Libs 'm'))
 (Windows
-    (LibDirs F:\Programming\raylib-5.5_win64_mingw-w64\lib)
-    (Libs gdi32 winmm))
+    (LibDirs 'F:\\Programming\\raylib-5.5_win64_mingw-w64\\lib')
+    (Libs 'gdi32' 'winmm'))
