@@ -48,11 +48,13 @@ $FUNC Help
     = <Prouts 'Интерпретатор языка программирования Brainfuck на РефалАБ.\n\nПрограмма "RefalABBrainfuck" интерпретирует код на языке Brainfuck из исходного файла.\n'>;
 }
 
+// <Arg n> возвращает NULL, если аргумента нет, и пусто, если аргумент пустой
 $FUNC Args
 {   
-    (e._) v.__ = <Args_Error>;
-    () = <Args_Error>;
-    (e.FileName) = <Open_File <Exist_File e.FileName> e.FileName>;
+    (NULL) e._ = <Args_Error>;
+    () e._ = <Args_Error>;
+    (e.FileName) NULL = <Open_File <Exist_File e.FileName> e.FileName>;
+    (e._) e.__ = <Args_Error>;
 }
 
 $FUNC Args_Error
