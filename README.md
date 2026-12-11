@@ -84,7 +84,7 @@ apt install libraylib-dev
 | **Сборка и запуск** | `refalabb run -- program.b` | `refalabb run -p refalab_gui.prj` |
 | **Только сборка** | `refalabb` | `refalabb -p refalab_gui.prj` |
 
-Объектные файлы и журналы складываются в `build/release`, исполняемые файлы - в `bin`. Режим отладки включается опцией `-d` (`build/debug`, файлы `*_dbg`), опция `-v` показывает выполняемые команды, `refalabb clean` удаляет `build` и `bin`.
+Объектные файлы, штампы и журналы складываются в `build/release/<платформа>/<манифест>/`, исполняемые файлы - в `bin/<платформа>/` (платформа - результат `clang -dumpmachine`, например `x86_64-pc-linux-gnu`). Сборка инкрементальная: заново компилируются и компонуются только устаревшие файлы. Режим отладки включается опцией `-d` (`build/debug/<платформа>/<манифест>/`, файлы `*_dbg`), опция `-v` показывает выполняемые команды, `refalabb clean` удаляет `build` и `bin`.
 
 ### Консольная версия
 
@@ -122,8 +122,8 @@ Hello World!
 **Повторный запуск без перекомпиляции** (быстрее):
 
 ```sh
-./bin/refalabbrainfuck program.b          # POSIX
-bin\refalabbrainfuck.exe program.b        # Windows
+./bin/<платформа>/refalabbrainfuck program.b          # POSIX
+bin\<платформа>\refalabbrainfuck.exe program.b        # Windows
 ```
 
 ### GUI версия
