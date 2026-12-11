@@ -1,7 +1,6 @@
-// Copyright 2025 Aleksandr Bocharov
-// Distributed under the Boost Software License, Version 1.0.
-// See accompanying file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt
-// 2026-12-08
+// Copyright (c) 2025 Aleksandr Bocharov
+// SPDX-License-Identifier: MIT
+// 2026-12-11
 // https://github.com/Aleksandr3Bocharov/refalabbrainfuck
 
 //====================================================================
@@ -39,18 +38,24 @@ static void set_Style(void)
     GuiSetStyle(LISTVIEW, TEXT_ALIGNMENT, TEXT_ALIGN_LEFT);
 }
 
-// The font is searched near the executable file (in its folder and in the folder above it, which is the project folder
-// when the executable file is in bin) and then in the working directory, so the program starts from any folder.
+// The font is searched in the folder "fonts" of the folder of the executable file and of the folders above it (up to
+// four levels), so it is found wherever the executable file is: in bin, in bin/<platform> (the place of refalabb) or
+// in the project folder. If it is not there, the working directory is tried, so the program starts from any folder.
 static Font load_CyrillicFont(void)
 {
-    static const char *const fontFiles[] = {"fonts/dejavu.fnt", "../fonts/dejavu.fnt"};
-    const char *const appDirectory = GetApplicationDirectory();
-    char fontFile[1024];
-    for (size_t i = 0; i < sizeof(fontFiles) / sizeof(fontFiles[0]); i++)
+    enum
     {
-        snprintf(fontFile, sizeof(fontFile), "%s%s", appDirectory, fontFiles[i]);
+        maxUpLevels = 4
+    };
+    const char *const appDirectory = GetApplicationDirectory();
+    char upDirectories[3 * maxUpLevels + 1] = "";
+    char fontFile[1024];
+    for (int level = 0; level <= maxUpLevels; level++)
+    {
+        snprintf(fontFile, sizeof(fontFile), "%s%sfonts/dejavu.fnt", appDirectory, upDirectories);
         if (FileExists(fontFile))
             return LoadFont(fontFile);
+        strcat(upDirectories, "../");
     }
     return LoadFont("fonts/dejavu.fnt");
 }
