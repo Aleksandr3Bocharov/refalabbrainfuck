@@ -21,6 +21,7 @@
 #include "raygui/gui_window_file_dialog.h"
 
 #include "gui.h"
+#include "embedded.h"
 
 static const int screenWidth = 1024;
 static const int screenHeight = 360;
@@ -38,26 +39,128 @@ static void set_Style(void)
     GuiSetStyle(LISTVIEW, TEXT_ALIGNMENT, TEXT_ALIGN_LEFT);
 }
 
-// The font is searched in the folder "fonts" of the folder of the executable file and of the folders above it (up to
-// four levels), so it is found wherever the executable file is: in bin, in bin/<platform> (the place of refalabb) or
-// in the project folder. If it is not there, the working directory is tried, so the program starts from any folder.
+// The font DejaVu Sans and the texts of the licenses are embedded in the program (embedded.h is made by fonts/embed_font.c),
+// so the program needs no files at run time. The font is built from the embedded table of the glyphs and the embedded atlas
+// (PNG in Base64) in the same way as raylib builds a font from a .fnt file.
 static Font load_CyrillicFont(void)
 {
-    enum
+    int pngSize = 0;
+    unsigned char *const png = DecodeDataBase64((const unsigned char *)embeddedFontAtlas, &pngSize);
+    const Image atlas = LoadImageFromMemory(".png", png, pngSize);
+    MemFree(png);
+    if (atlas.data == NULL)
+        return GetFontDefault();
+    Font font = {0};
+    font.baseSize = embeddedFontBaseSize;
+    font.glyphCount = embeddedFontGlyphCount;
+    font.glyphPadding = 0;
+    font.texture = LoadTextureFromImage(atlas);
+    font.recs = (Rectangle *)MemAlloc((unsigned int)embeddedFontGlyphCount * (unsigned int)sizeof(Rectangle));
+    font.glyphs = (GlyphInfo *)MemAlloc((unsigned int)embeddedFontGlyphCount * (unsigned int)sizeof(GlyphInfo));
+    for (int i = 0; i < embeddedFontGlyphCount; i++)
     {
-        maxUpLevels = 4
-    };
-    const char *const appDirectory = GetApplicationDirectory();
-    char upDirectories[3 * maxUpLevels + 1] = "";
-    char fontFile[1024];
-    for (int level = 0; level <= maxUpLevels; level++)
-    {
-        snprintf(fontFile, sizeof(fontFile), "%s%sfonts/dejavu.fnt", appDirectory, upDirectories);
-        if (FileExists(fontFile))
-            return LoadFont(fontFile);
-        strcat(upDirectories, "../");
+        const T_EMBEDDED_GLYPH *const glyph = &embeddedFontGlyphs[i];
+        font.recs[i] = (Rectangle){(float)glyph->x, (float)glyph->y, (float)glyph->width, (float)glyph->height};
+        font.glyphs[i].value = glyph->value;
+        font.glyphs[i].offsetX = glyph->offsetX;
+        font.glyphs[i].offsetY = glyph->offsetY;
+        font.glyphs[i].advanceX = glyph->advanceX;
+        font.glyphs[i].image = ImageFromImage(atlas, font.recs[i]);
     }
-    return LoadFont("fonts/dejavu.fnt");
+    UnloadImage(atlas);
+    return font;
+}
+
+// The texts of the licenses, as lines: the license of the program, the thanks to raylib and raygui and the license of the font.
+static char *licenseText = NULL;
+static const char **licenseLines = NULL;
+static int licenseLineCount = 0;
+
+static void license_Prepare(void)
+{
+    if (licenseText != NULL)
+        return;
+    const char *const programHeader = "Программа RefalABBrainfuck распространяется по лицензии MIT:\n\n";
+    const char *const thanks = "\nВ программе используются raylib и raygui (лицензия zlib/libpng, Ramon Santamaria).\n";
+    const char *const fontHeader = "\nШрифт DejaVu Sans встроен в программу. Лицензия шрифта:\n\n";
+    const size_t size = strlen(programHeader) + strlen(embeddedLicenseProgram) + strlen(thanks) + strlen(fontHeader) + strlen(embeddedLicenseFont) + 1;
+    licenseText = (char *)MemAlloc((unsigned int)size);
+    snprintf(licenseText, size, "%s%s%s%s%s", programHeader, embeddedLicenseProgram, thanks, fontHeader, embeddedLicenseFont);
+    licenseLineCount = 1;
+    for (const char *c = licenseText; *c != '\0'; c++)
+        if (*c == '\n')
+            licenseLineCount++;
+    licenseLines = (const char **)MemAlloc((unsigned int)licenseLineCount * (unsigned int)sizeof(const char *));
+    int line = 0;
+    licenseLines[line++] = licenseText;
+    for (char *c = licenseText; *c != '\0'; c++)
+        if (*c == '\n')
+        {
+            *c = '\0';
+            licenseLines[line++] = c + 1;
+        }
+}
+
+// The screen of the licenses (F1 on any screen of the program). The keys Up, Down, PageUp, PageDown and the wheel of
+// the mouse scroll the text, F1, Esc and Enter close it. A low window is made higher while the licenses are shown.
+static void license_Show(void)
+{
+    license_Prepare();
+    const int windowHeight = GetScreenHeight();
+    const int height = windowHeight < 600 ? 600 : windowHeight;
+    if (height != windowHeight)
+        SetWindowSize(screenWidth, height);
+    const float fontSize = (float)cyrillicFont.baseSize + 1.0f;
+    const float lineHeight = fontSize + 5.0f;
+    const int visibleLines = (int)(((float)height - 70.0f) / lineHeight);
+    const int lastFirstLine = licenseLineCount > visibleLines ? licenseLineCount - visibleLines : 0;
+    int firstLine = 0;
+    bool ready = false; // the key F1 that has opened the screen is still pressed in the first frame
+    bool exitWindow = false;
+    while (!exitWindow && !WindowShouldClose())
+    {
+        if (ready && (IsKeyPressed(KEY_F1) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)))
+            exitWindow = true;
+        if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))
+            firstLine++;
+        if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP))
+            firstLine--;
+        if (IsKeyPressed(KEY_PAGE_DOWN) || IsKeyPressedRepeat(KEY_PAGE_DOWN))
+            firstLine += visibleLines - 1;
+        if (IsKeyPressed(KEY_PAGE_UP) || IsKeyPressedRepeat(KEY_PAGE_UP))
+            firstLine -= visibleLines - 1;
+        firstLine -= (int)(GetMouseWheelMove() * 3.0f);
+        if (firstLine < 0)
+            firstLine = 0;
+        if (firstLine > lastFirstLine)
+            firstLine = lastFirstLine;
+        BeginDrawing();
+        ClearBackground(GetColor((unsigned int)GuiGetStyle(DEFAULT, BACKGROUND_COLOR)));
+        for (int i = 0; i < visibleLines && firstLine + i < licenseLineCount; i++)
+            DrawTextEx(cyrillicFont, licenseLines[firstLine + i], (Vector2){10.0f, 10.0f + lineHeight * (float)i}, fontSize, 1.0f, DARKGRAY);
+        if (GuiButton((Rectangle){(float)screenWidth / 2.0f - 20.0f, (float)height - 50.0f, 40.0f, 30.0f}, "ОК"))
+            exitWindow = true;
+        EndDrawing();
+        ready = true;
+    }
+    if (height != windowHeight)
+        SetWindowSize(screenWidth, windowHeight);
+}
+
+// The first thing in the loop of every screen: F1 shows the licenses.
+static void license_Check(void)
+{
+    if (IsKeyPressed(KEY_F1))
+        license_Show();
+}
+
+// The hint in the right bottom corner of the main screens.
+static void license_Hint(void)
+{
+    const char *const text = "F1 - лицензии";
+    const float fontSize = (float)cyrillicFont.baseSize + 1.0f;
+    const Vector2 size = MeasureTextEx(cyrillicFont, text, fontSize, 1.0f);
+    DrawTextEx(cyrillicFont, text, (Vector2){(float)screenWidth - size.x - 10.0f, (float)screenHeight - size.y - 6.0f}, fontSize, 1.0f, GRAY);
 }
 
 void gui_Init(void)
@@ -72,6 +175,9 @@ void gui_Init(void)
 
 void gui_Close(void)
 {
+    UnloadFont(cyrillicFont);
+    MemFree(licenseLines);
+    MemFree(licenseText);
     CloseWindow();
 }
 
@@ -82,6 +188,7 @@ bool dialog_FileName(char *fileName, const char *open_Error, T_FILE_STATUS *file
     const float sizeCyrillicFont = (float)cyrillicFont.baseSize + 1.0f;
     while (!exitWindow)
     {
+        license_Check();
         exitWindow = WindowShouldClose();
         if (fileDialogState.SelectFilePressed)
         {
@@ -138,6 +245,7 @@ bool dialog_FileName(char *fileName, const char *open_Error, T_FILE_STATUS *file
             fileDialogState.windowActive = false;
         GuiWindowFileDialog(&fileDialogState);
         set_Style();
+        license_Hint();
         EndDrawing();
     }
     return ok;
@@ -154,6 +262,7 @@ bool view_Errors_Show(const char *errors)
     bool ok = false;
     while (!exitWindow)
     {
+        license_Check();
         exitWindow = WindowShouldClose();
         const bool enter = IsKeyPressed(KEY_ENTER);
         if (IsKeyPressed(KEY_DOWN))
@@ -168,6 +277,7 @@ bool view_Errors_Show(const char *errors)
             ok = true;
             exitWindow = true;
         }
+        license_Hint();
         EndDrawing();
     }
     return ok;
@@ -179,6 +289,7 @@ bool dialog_Is_Exit(void)
     bool exitWindow = false;
     while (!exitWindow)
     {
+        license_Check();
         exitWindow = WindowShouldClose();
         const bool enter = IsKeyPressed(KEY_ENTER);
         const bool escape = IsKeyPressed(KEY_ESCAPE);

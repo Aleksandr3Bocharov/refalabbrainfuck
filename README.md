@@ -29,7 +29,7 @@
 | 🪟 **GUI версия** | Графический интерфейс на [raylib](https://www.raylib.com/) и [raygui](https://github.com/raysan5/raygui) |
 | 📄 **Запуск из файла** | Интерпретация Brainfuck-программ из исходных файлов |
 | 📚 **Коллекция примеров** | Классические программы в папке [`examples`](examples) |
-| 🔤 **Поддержка кириллицы** | В GUI используется шрифт DejaVu |
+| 🔤 **Поддержка кириллицы** | В GUI используется встроенный шрифт DejaVu |
 
 ## 📋 Требования
 
@@ -162,7 +162,14 @@ refalabb run -p refalab_gui.prj
 bin\<платформа>\refalabbrainfuck_gui.exe        # Windows
 ```
 
-Шрифт `fonts/dejavu.fnt` ищется в папке `fonts` папки исполняемого файла и папок выше неё (до четырёх уровней, поэтому он находится и при `bin/<платформа>`, и при `bin`, и в корне проекта), а затем в текущей папке, поэтому GUI можно запускать из любой папки. Если исполняемый файл копируют в другое место, папку `fonts` копируют вместе с ним.
+Шрифт DejaVu Sans и тексты лицензий встроены в GUI-программу (файл `src/embedded.h`), поэтому для запуска не нужны никакие файлы, и программу можно запускать из любой папки и копировать в любое место. Клавиша **F1** на любом экране показывает лицензии: программы, raylib и raygui, шрифта (стрелки, PageUp, PageDown и колесо мыши прокручивают текст, F1, Esc или Enter закрывают его).
+
+Файл `src/embedded.h` создается генератором `fonts/embed_font.c` из `fonts/dejavu.fnt`, `fonts/dejavu.png`, `LICENSE` и `fonts/LICENSE-DejaVu.txt`; после замены шрифта или лицензии создайте его заново в папке проекта:
+
+```bash
+clang fonts/embed_font.c -o embed_font
+./embed_font fonts/dejavu.fnt fonts/dejavu.png LICENSE fonts/LICENSE-DejaVu.txt src/embedded.h
+```
 
 ## 🔣 Команды Brainfuck
 
@@ -195,7 +202,7 @@ bin\<платформа>\refalabbrainfuck_gui.exe        # Windows
 ```text
 refalabbrainfuck/
 ├── examples/          # примеры Brainfuck-программ
-├── fonts/             # шрифты для GUI версии и лицензия шрифта DejaVu
+├── fonts/             # исходные файлы шрифта DejaVu, его лицензия и генератор src/embedded.h
 ├── src/               # исходный код на РефалАБ и C
 │   └── raygui/        # библиотека raygui
 ├── refalab.prj        # манифест консольной версии для refalabb
@@ -211,7 +218,7 @@ refalabbrainfuck/
 Версии, опубликованные ранее под [Boost Software License 1.0](https://www.boost.org/LICENSE_1_0.txt), остаются под ней; для новых версий действует MIT.
 
 Сторонние компоненты в репозитории:
-- шрифт DejaVu Sans в папке `fonts` (файлы `dejavu.fnt` и `dejavu.png`) - лицензия DejaVu (на основе Bitstream Vera), текст в [`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt); уведомление об авторских правах и текст лицензии должны сопровождать любые копии шрифта;
+- шрифт DejaVu Sans (файлы `fonts/dejavu.fnt` и `fonts/dejavu.png`, встроен в GUI-программу) - лицензия DejaVu (на основе Bitstream Vera), текст в [`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt); уведомление об авторских правах и текст лицензии должны сопровождать любые копии шрифта, поэтому программа показывает их по F1;
 - raygui в папке `src/raygui` - zlib/libpng, текст лицензии в заголовках файлов.
 
 Библиотека raylib в репозиторий не входит и устанавливается отдельно (zlib/libpng).
